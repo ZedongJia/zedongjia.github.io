@@ -1,414 +1,165 @@
 <template>
-  <div class="pub-list" v-if="groupedPapers.length">
-    <div class="pub-toolbar">
-      <div class="pub-search">
-        <label class="sr-only" for="publication-search">Search publications</label>
-        <span v-for="tag in selectedTags" :key="tag" class="search-tag">
-          {{ tag }}
-          <button type="button" :aria-label="`Remove ${tag} filter`" @click.prevent="removeTag(tag)">×</button>
-        </span>
-        <input id="publication-search" v-model.trim="searchQuery" type="search" placeholder="Search title, author, venue…" />
+  <div class="pub-list">
+      <div class="pub-toolbar">
+        <label class="pub-search" for="publication-search">
+          <Icon name="search" />
+          <span class="sr-only">Search publications</span>
+          <input id="publication-search" v-model.trim="searchQuery" type="search" placeholder="Search title, author, venue, or topic…" />
+        </label>
+        <div class="pub-filter" role="group" aria-label="Filter publications by topic">
+          <button type="button" :class="{ active: !selectedTags.length }" :aria-pressed="!selectedTags.length" @click="selectedTags = []">All topics</button>
+          <button v-for="tag in availableTags" :key="tag" type="button" :class="{ active: selectedTags.includes(tag) }" :aria-pressed="selectedTags.includes(tag)" @click="toggleTag(tag)">{{ tag }}</button>
+        </div>
+        <div class="results-line">
+          <p role="status" aria-live="polite" aria-atomic="true">{{ filteredPapers.length }} {{ filteredPapers.length === 1 ? 'publication' : 'publications' }}<span v-if="hasFilters"> found</span></p>
+          <button v-if="hasFilters" class="reset-button" type="button" @click="resetFilters">Clear filters <Icon name="close" /></button>
+          <span v-else class="figure-hint">Click a figure to explore</span>
+        </div>
       </div>
-      <div class="pub-filter" aria-label="Filter publications by tag">
-        <button v-for="tag in availableTags" :key="tag" type="button" class="filter-button" :class="{ active: selectedTags.includes(tag) }" @click="toggleTag(tag)">{{ tag }}</button>
-      </div>
-    </div>
     <div v-if="filteredGroups.length" class="pub-results">
-    <div v-if="featuredPapers.length" class="featured-group">
-      <h3 class="pub-year-title">Selected Publications</h3>
-      <article class="pub-item" v-for="paper in featuredPapers" :key="`featured-${paper.globalIndex}`">
-        <div class="pub-index">{{ paper.globalIndex + 1 }}</div>
-        <div class="pub-content">
-          <h3 class="pub-title">{{ paper.title }}</h3>
-          <div class="pub-meta"><span class="pub-author">{{ paper.authors.join(', ') }}</span><span class="pub-venue">{{ paper.venue }} · {{ paper.year }}</span></div>
-          <div class="pub-tags">
-            <TagBadge v-if="paper.ccf" :type="paper.ccf.toLowerCase()">CCF {{ paper.ccf }}</TagBadge>
-            <TagBadge v-if="paper.thcpl" :type="paper.thcpl.toLowerCase()">THCPL {{ paper.thcpl }}</TagBadge>
-            <TagBadge v-for="tag in displayTags(paper)" :key="tag" type="default">{{ tag }}</TagBadge>
-          </div>
-        </div>
-        <div class="pub-actions">
-          <a v-if="paper.paper" class="pub-action" :href="paper.paper" target="_blank" rel="noopener noreferrer"><Icon name="paper" /> Paper</a>
-          <a v-if="paper.code" class="pub-action" :href="paper.code" target="_blank" rel="noopener noreferrer"><Icon name="share" /> Code</a>
-        </div>
-      </article>
+      <section v-for="group in filteredGroups" :id="'pub-year-' + group.year" :key="group.year" class="pub-year-group" :aria-label="`Publications from ${group.year}`">
+        <h2 class="pub-year-title">{{ group.year }}<span>{{ group.papers.length }} {{ group.papers.length === 1 ? 'paper' : 'papers' }}</span></h2>
+        <PublicationCard v-for="paper in group.papers" :key="paper.globalIndex" :paper="paper" :highlighted="highlightedIndex === paper.globalIndex" @preview="openFigure" />
+      </section>
     </div>
-    <div v-for="group in filteredGroups" :key="group.year" class="pub-year-group">
-      <h3 class="pub-year-title">{{ group.year }}</h3>
-      <article class="pub-item" v-for="paper in group.papers" :key="paper.globalIndex" :id="'pub-' + paper.globalIndex" :class="{ 'pub-highlight': highlightedIndex === paper.globalIndex }">
-        <div class="pub-index">{{ paper.globalIndex + 1 }}</div>
-        <div class="pub-content">
-          <h3 class="pub-title">{{ paper.title }}</h3>
-          <div class="pub-meta">
-            <div class="pub-author">
-            <template v-for="(author, i) in paper.authors" :key="i">
-              <AuthorTooltip v-if="getAuthorInfo(author)" :info="getAuthorInfo(author)" :is-me="author.includes('Zedong Jia')" :name="author">{{ author }}</AuthorTooltip>
-              <template v-else>
-                <strong v-if="author.includes('Zedong Jia')" class="author-highlight">{{ author }}</strong>
-                <span v-else>{{ author }}</span>
-              </template>
-              <span v-if="i < paper.authors.length - 1">, </span>
-            </template>
-            </div>
-            <div class="pub-venue">{{ paper.venue }}</div>
-          </div>
-          <div class="pub-tags">
-            <TagBadge v-if="paper.ccf" :type="paper.ccf.toLowerCase()">CCF {{ paper.ccf }}</TagBadge>
-            <TagBadge v-if="paper.thcpl" :type="paper.thcpl.toLowerCase()">THCPL {{ paper.thcpl }}</TagBadge>
-            <TagBadge v-for="tag in displayTags(paper)" :key="tag" type="default">{{ tag }}</TagBadge>
-          </div>
+    <div v-else class="pub-empty"><h3>No matching publications</h3><p>Try another keyword or remove a topic filter.</p><button type="button" class="reset-button" @click="resetFilters">Clear filters <Icon name="external" /></button></div>
+    <dialog ref="figureDialog" class="figure-dialog" aria-labelledby="figure-title" @click="closeOnBackdrop" @close="onDialogClosed">
+      <template v-if="previewPaper">
+        <div class="dialog-header">
+          <div><p class="eyebrow">{{ previewPaper.label }}</p><h2 id="figure-title">{{ previewPaper.title }}</h2></div>
+          <button type="button" class="dialog-close" aria-label="Close figure" autofocus @click="figureDialog.close()"><Icon name="close" /></button>
         </div>
-        <div class="pub-actions">
-          <a v-if="paper.paper" class="pub-action" :href="paper.paper" target="_blank" rel="noopener noreferrer"><Icon name="paper" /> Paper</a>
-          <a v-if="paper.code" class="pub-action" :href="paper.code" target="_blank" rel="noopener noreferrer"><Icon name="share" /> Code</a>
-        </div>
-      </article>
-    </div>
-    </div>
-    <p v-else class="pub-empty">No publications match the current search.</p>
+        <img class="dialog-image" :src="previewPaper.image" :alt="previewPaper.image_alt" :width="previewPaper.image_width" :height="previewPaper.image_height" />
+        <div class="dialog-caption"><p>{{ previewPaper.image_caption }} · Original figure from the paper.</p><a :href="previewPaper.paper" target="_blank" rel="noopener noreferrer">Read paper <Icon name="external" /></a></div>
+      </template>
+    </dialog>
   </div>
-  <div class="pub-empty" v-else>No publications found.</div>
 </template>
 
 <script setup>
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import PublicationCard from './PublicationCard.vue'
 import Icon from './Icon.vue'
-import TagBadge from './TagBadge.vue'
-import AuthorTooltip from './AuthorTooltip.vue'
 import pubs from '../data/pubs.yaml'
-import authors from '../data/authors.yaml'
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-
 const searchQuery = ref('')
 const selectedTags = ref([])
-
-const sortedPapers = computed(() => [...pubs]
-    .sort((a, b) => b.year - a.year)
-    .map((p, i) => ({ ...p, globalIndex: i }))
-)
-
-function groupPapers(papers) {
-  const groups = []
-  const map = new Map()
-  papers.forEach(paper => {
-    if (!map.has(paper.year)) {
-      const group = { year: paper.year, papers: [] }
-      map.set(paper.year, group)
-      groups.push(group)
-    }
-    map.get(paper.year).papers.push(paper)
-  })
-  return groups
-}
-
-const groupedPapers = computed(() => groupPapers(sortedPapers.value))
-
-const availableTags = computed(() => [...new Set(sortedPapers.value.flatMap(paper => displayTags(paper)))].sort((a, b) => a.localeCompare(b)))
-
+const sortedPapers = [...pubs].sort((a, b) => b.year - a.year).map((paper, globalIndex) => ({ ...paper, globalIndex }))
+const displayTags = paper => paper.tags?.length ? paper.tags : (paper.topic ? [paper.topic] : [])
+const availableTags = [...new Set(sortedPapers.flatMap(displayTags))].sort((a, b) => a.localeCompare(b))
+const hasFilters = computed(() => Boolean(searchQuery.value || selectedTags.value.length))
 const filteredPapers = computed(() => {
   const keyword = searchQuery.value.toLocaleLowerCase()
-  return sortedPapers.value.filter(paper => {
-    const searchable = [paper.title, paper.venue, paper.year, paper.topic, paper.research_area, ...(paper.authors || []), ...displayTags(paper)]
-      .filter(Boolean)
-      .join(' ')
-      .toLocaleLowerCase()
-    const matchesKeyword = !keyword || searchable.includes(keyword)
-    const matchesTag = selectedTags.value.every(tag => displayTags(paper).includes(tag))
-    return matchesKeyword && matchesTag
+  return sortedPapers.filter(paper => {
+    const searchable = [paper.title, paper.image_caption, paper.summary, paper.venue, paper.label, paper.year, paper.research_area, ...paper.authors, ...displayTags(paper)].filter(Boolean).join(' ').toLocaleLowerCase()
+    return (!keyword || searchable.includes(keyword)) && selectedTags.value.every(tag => displayTags(paper).includes(tag))
   })
 })
-
-function toggleTag(tag) {
-  selectedTags.value = selectedTags.value.includes(tag)
-    ? selectedTags.value.filter(selected => selected !== tag)
-    : [...selectedTags.value, tag]
-}
-
-function removeTag(tag) {
-  selectedTags.value = selectedTags.value.filter(selected => selected !== tag)
-}
-
-const filteredGroups = computed(() => groupPapers(filteredPapers.value))
-
-const featuredPapers = computed(() => filteredPapers.value.filter(paper => paper.featured))
-
-function displayTags(paper) {
-  return paper.tags?.length ? paper.tags : (paper.topic ? [paper.topic] : [])
-}
-
-function cleanName(name) {
-  return name.replace(/\*+$/, '').trim()
-}
-
-function getAuthorInfo(author) {
-  const name = cleanName(author)
-  const info = authors[name]
-  if (!info) return null
-  if (info.orcid || info.homepage || info.institution || info.title || info.lab || info.department) return info
-  return null
-}
-
-const highlightedIndex = ref(-1)
-let highlightTimer = null
-
-function handleHashChange() {
-  const hash = window.location.hash
-  const match = hash.match(/^#pub-(\d+)$/)
-  if (match) {
-    highlightedIndex.value = parseInt(match[1])
-    clearTimeout(highlightTimer)
-    highlightTimer = setTimeout(() => {
-      highlightedIndex.value = -1
-    }, 2500)
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('hashchange', handleHashChange)
-  handleHashChange()
+const filteredGroups = computed(() => {
+  const groups = new Map()
+  filteredPapers.value.forEach(paper => {
+    if (!groups.has(paper.year)) groups.set(paper.year, { year: paper.year, papers: [] })
+    groups.get(paper.year).papers.push(paper)
+  })
+  return [...groups.values()]
 })
+function toggleTag(tag) {
+  selectedTags.value = selectedTags.value.includes(tag) ? selectedTags.value.filter(item => item !== tag) : [...selectedTags.value, tag]
+}
+function resetFilters() { searchQuery.value = ''; selectedTags.value = [] }
+async function revealSection(id) {
+  const match = id.match(/^pub-year-(\d{4})$/)
+  if (match && sortedPapers.some(paper => paper.year === Number(match[1]))) resetFilters()
+  await nextTick()
+}
+defineExpose({ revealSection })
 
+const figureDialog = ref(null)
+const previewPaper = ref(null)
+let previewTrigger
+let previousOverflow = ''
+async function openFigure(paper) {
+  previewTrigger = document.activeElement
+  previewPaper.value = paper
+  await nextTick()
+  previousOverflow = document.body.style.overflow
+  figureDialog.value.showModal()
+  document.body.style.overflow = 'hidden'
+}
+function onDialogClosed() {
+  document.body.style.overflow = previousOverflow
+  previewPaper.value = null
+  previewTrigger?.focus({ preventScroll: true })
+}
+function closeOnBackdrop(event) {
+  if (event.target !== figureDialog.value) return
+  const { left, right, top, bottom } = figureDialog.value.getBoundingClientRect()
+  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) figureDialog.value.close()
+}
+const highlightedIndex = ref(-1)
+let highlightTimer
+async function handleHashChange() {
+  const yearMatch = window.location.hash.match(/^#pub-year-(\d{4})$/)
+  if (yearMatch) {
+    const id = 'pub-year-' + yearMatch[1]
+    await revealSection(id)
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    return
+  }
+  const match = window.location.hash.match(/^#pub-(\d+)$/)
+  if (!match || !sortedPapers[Number(match[1])]) return
+  const index = Number(match[1])
+  if (!filteredPapers.value.some(paper => paper.globalIndex === index)) resetFilters()
+  highlightedIndex.value = index
+  await nextTick()
+  document.getElementById(`pub-${index}`)?.scrollIntoView({ block: 'start' })
+  clearTimeout(highlightTimer)
+  highlightTimer = setTimeout(() => { highlightedIndex.value = -1 }, 3000)
+}
+onMounted(() => { window.addEventListener('hashchange', handleHashChange); handleHashChange() })
 onUnmounted(() => {
   window.removeEventListener('hashchange', handleHashChange)
   clearTimeout(highlightTimer)
+  if (figureDialog.value?.open) figureDialog.value.close()
 })
 </script>
 
 <style scoped>
-.pub-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-content);
-}
-
-.pub-toolbar {
-  display: grid;
-  grid-template-columns: minmax(210px, 280px) minmax(0, 1fr);
-  gap: var(--space-content);
-  align-items: start;
-  padding-bottom: var(--space-content);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.pub-search input {
-  flex: 1;
-  min-width: 150px;
-  padding: var(--space-inline) 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-primary);
-  font: inherit;
-  font-size: var(--text-body);
-}
-
-.pub-search {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-inline);
-  min-height: 34px;
-  padding: var(--space-px) var(--space-item);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-}
-
+.pub-toolbar { margin-bottom: 20px; }
+.pub-search { display: flex; align-items: center; gap: .75rem; width: 100%; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 5px; background: transparent; color: var(--color-text-muted); }
+.pub-search > svg { width: 18px; height: 18px; flex-shrink: 0; }
+.pub-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font-size: .875rem; }
+.pub-search:focus-within { border-color: var(--color-accent); outline: 2px solid var(--color-accent-border); outline-offset: 2px; }
 .pub-search input::placeholder { color: var(--color-text-muted); }
-.pub-search:focus-within { outline: 2px solid var(--color-accent-border); outline-offset: 1px; border-color: var(--color-accent); }
-
-.search-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-inline);
-  padding: var(--space-px) var(--space-inline);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-bg);
-  color: var(--color-accent);
-  font-size: var(--text-meta);
-  white-space: nowrap;
-}
-
-.search-tag button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-body);
-  line-height: 1;
-}
-
-.pub-filter { display: flex; flex-wrap: wrap; gap: var(--space-inline); }
-
-.filter-button {
-  padding: var(--space-px) var(--space-inline);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-bg-card);
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--text-meta);
-  line-height: var(--leading-content);
-}
-
-.filter-button:hover { color: var(--color-text-primary); border-color: var(--color-border-hover); }
-.filter-button.active { color: var(--color-accent); border-color: var(--color-accent-border); background: var(--color-accent-bg); }
-
-.pub-results { display: flex; flex-direction: column; gap: var(--space-content); }
-
-.featured-group { display: flex; flex-direction: column; }
-
-.pub-year-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.pub-year-title {
-  font-size: var(--text-heading-3);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.pub-item {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-2);
-  padding: var(--space-content) 0;
-  position: relative;
-  z-index: 0;
-  scroll-margin-top: 70px;
-  border-bottom: 1px solid var(--color-divider);
-  transition: background-color var(--transition-fast);
-}
-
-.pub-item:hover {
-  z-index: 10;
-  background: var(--color-bg-card-hover);
-}
-
-.pub-index {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-meta);
-  font-weight: 700;
-  flex-shrink: 0;
-  line-height: 22px;
-}
-
-.pub-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-content-tight);
-  min-width: 0;
-}
-
-.pub-title {
-  font-size: var(--text-heading-3);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: var(--leading-tight);
-}
-
-.pub-author {
-  font-size: var(--text-xs);
-  font-style: italic;
-  color: var(--color-text-muted);
-  line-height: var(--leading-normal);
-}
-
-.pub-author .author-highlight {
-  font-weight: 700;
-  color: var(--color-accent);
-  font-style: normal;
-}
-
-.pub-venue {
-  flex-basis: 100%;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
-}
-
-.pub-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-2);
-  row-gap: var(--space-px);
-}
-
-.pub-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.pub-actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.pub-action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: 0;
-  font-size: var(--text-meta);
-  font-weight: 500;
-  color: var(--color-accent);
-  transition: color var(--transition-fast);
-}
-
-.pub-action:hover {
-  color: var(--color-accent-light);
-  text-decoration: underline;
-}
-
-.pub-action :deep(svg) {
-  width: 12px;
-  height: 12px;
-}
-
-.pub-highlight {
-  background: var(--color-accent-bg) !important;
-  animation: highlightPulse 2.5s ease-out;
-}
-
-@keyframes highlightPulse {
-  0% {
-    background: var(--color-accent-bg);
-  }
-  100% {
-    background: transparent;
-  }
-}
-
-.pub-empty {
-  text-align: center;
-  padding: var(--space-8);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-@media (max-width: 768px) {
-  .pub-toolbar { grid-template-columns: 1fr; gap: var(--space-item); }
-  .pub-item {
-    grid-template-columns: 24px minmax(0, 1fr);
-  }
-
-  .pub-index { width: 24px; height: 24px; line-height: 24px; }
-  .pub-actions { grid-column: 2; flex-direction: row; align-items: center; }
+.pub-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pub-filter button { padding: .375rem .75rem; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text-secondary); background: transparent; font-size: .75rem; line-height: 1.6; }
+.pub-filter button:hover { border-color: var(--color-border-hover); color: var(--color-accent); }
+.pub-filter button.active { background: var(--color-accent-bg); border-color: var(--color-accent-border); color: var(--color-accent); }
+.results-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 12px; font-size: .75rem; color: var(--color-text-muted); }
+.reset-button { display: inline-flex; align-items: center; gap: 6px; padding: .25rem 0; border: 0; background: transparent; color: var(--color-accent); font-size: .75rem; }
+.reset-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.reset-button > svg { width: 13px; height: 13px; }
+.pub-results { display: flex; flex-direction: column; gap: 20px; }
+.pub-year-title { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 4px; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+.pub-year-title span { color: var(--color-text-muted); font-size: .6875rem; font-weight: 400; }
+.pub-empty { padding: 4rem 1rem; border-top: 1px solid var(--color-divider); text-align: center; }
+.pub-empty h3 { font-size: 1rem; }
+.pub-empty p { margin: .75rem 0; color: var(--color-text-muted); font-size: .875rem; }
+.figure-dialog { width: min(1100px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: auto; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg-card); color: var(--color-text-primary); box-shadow: var(--shadow-card-hover); }
+.figure-dialog::backdrop { background: rgba(12, 12, 24, .72); backdrop-filter: blur(4px); }
+.dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
+.dialog-header .eyebrow { margin-bottom: .625rem; }
+.dialog-header h2 { max-width: 850px; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; line-height: 1.6; }
+.dialog-close { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 1.5rem; line-height: 1; }
+.dialog-close:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.dialog-close > svg { width: 18px; height: 18px; }
+.dialog-image { width: 100%; height: auto; max-height: 65dvh; padding: 1rem; background: white; object-fit: contain; border-radius: 4px; }
+.dialog-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; font-size: .75rem; color: var(--color-text-muted); }
+.dialog-caption > a { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 600px) {
+  .figure-hint { display: none; }
+  .figure-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 1rem; }
+  .dialog-header { gap: .75rem; }
+  .dialog-header h2 { font-size: .875rem; }
+  .dialog-image { padding: .5rem; }
 }
 </style>

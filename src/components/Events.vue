@@ -1,47 +1,49 @@
 <template>
-  <ol class="event-list">
-    <li v-for="event in sortedEvents" :key="`${event.date}-${event.title}`" class="event-item">
-      <time class="event-date" :datetime="event.date">{{ formatDate(event.date) }}</time>
-      <div class="event-content">
-        <span class="event-type">{{ formatType(event.type) }}</span>
-        <a v-if="eventHref(event)" :href="eventHref(event)" :target="event.url ? '_blank' : undefined" :rel="event.url ? 'noopener noreferrer' : undefined">{{ event.title }}</a>
-        <span v-else>{{ event.title }}</span>
-      </div>
-    </li>
-  </ol>
+  <div>
+    <ol id="milestone-list" class="event-list">
+      <li v-for="event in visibleEvents" :key="`${event.date}-${event.title}`" class="event-item">
+        <time class="event-date" :datetime="event.date">{{ formatDate(event.date) }}</time>
+        <div class="event-content">
+          <span class="event-type">{{ formatType(event.type) }}</span>
+          <a v-if="eventHref(event)" :href="eventHref(event)" :target="event.url ? '_blank' : undefined" :rel="event.url ? 'noopener noreferrer' : undefined">{{ event.title }}</a>
+          <span v-else>{{ event.title }}</span>
+        </div>
+      </li>
+    </ol>
+    <button v-if="sortedEvents.length > initialCount" class="events-toggle" type="button" :aria-expanded="expanded" aria-controls="milestone-list" @click="expanded = !expanded">{{ expanded ? 'Show recent updates' : 'View all milestones' }} <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span></button>
+  </div>
 </template>
-
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import events from '../data/events.yaml'
 import pubs from '../data/pubs.yaml'
-
-const sortedEvents = computed(() => [...events].sort((a, b) => b.date.localeCompare(a.date)))
+const initialCount = 4
+const expanded = ref(false)
+const sortedEvents = [...events].sort((a, b) => b.date.localeCompare(a.date))
+const visibleEvents = computed(() => expanded.value ? sortedEvents : sortedEvents.slice(0, initialCount))
 const sortedPubs = [...pubs].sort((a, b) => b.year - a.year)
-
 function eventHref(event) {
   if (event.url) return event.url
   if (event.type !== 'publication') return ''
   const index = sortedPubs.findIndex(paper => event.title.startsWith(paper.title))
   return index >= 0 ? `/publications.html#pub-${index}` : ''
 }
-
 function formatDate(date) {
-  return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short' }).format(new Date(`${date}T00:00:00`))
+  const [year, month] = date.split('-').map(Number)
+  return new Intl.DateTimeFormat('en', { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)))
 }
-
 function formatType(type) {
-  return { award: 'Award', publication: 'Publication', talk: 'Talk', news: 'News', project: 'Project', research: 'Research', service: 'Service' }[type] || 'Event'
+  return { publication: 'Paper', talk: 'Talk', news: 'News', project: 'Project', research: 'Research', service: 'Service' }[type] || 'Event'
 }
 </script>
-
 <style scoped>
-.event-list { display: flex; flex-direction: column; gap: var(--space-content); }
-.event-item { display: grid; grid-template-columns: 76px 1fr; gap: var(--space-2); font-size: var(--text-sm); line-height: var(--leading-normal); }
-.event-date { color: var(--color-accent); font-family: var(--font-mono); font-size: var(--text-meta); padding-top: var(--space-micro); }
-.event-content { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
-.event-type { flex-shrink: 0; padding: var(--space-px) var(--space-inline); border-radius: var(--radius-full); background: var(--color-accent-bg); color: var(--color-accent); font-size: var(--text-label); font-weight: 700; line-height: 1.4; text-transform: uppercase; }
-.event-content a { color: var(--color-text-primary); }
+.event-list { display: flex; flex-direction: column; gap: 14px; }
+.event-item { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 1rem; }
+.event-date { padding-top: .125rem; color: var(--color-text-muted); font-size: .6875rem; white-space: nowrap; }
+.event-content { min-width: 0; color: var(--color-text-secondary); font-size: .8125rem; line-height: 1.65; }
+.event-type { display: block; margin-bottom: 2px; color: var(--color-accent); font-size: .625rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.event-content a { color: inherit; }
 .event-content a:hover { color: var(--color-accent); }
-@media (max-width: 480px) { .event-item { grid-template-columns: 58px 1fr; } .event-content { align-items: flex-start; flex-direction: column; gap: var(--space-1); } }
+.events-toggle { display: inline-flex; align-items: center; gap: .75rem; margin-top: 14px; padding: .375rem 0; border: 0; background: transparent; color: var(--color-accent); font-size: .75rem; }
+.events-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 </style>

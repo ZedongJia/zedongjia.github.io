@@ -1,0 +1,13 @@
+# Selected interests, maintained independently of the publication archive.
+# Related publications use the stable IDs in pubs.yaml.
+- category: Network Security & Privacy
+  topics: [Tunnel Security, Phishing Email Detection]
+  papers: [ted, phfl]
+
+- category: Network Measurement
+  topics: [Network Reconnaissance, IPv6 Deployment]
+  papers: [spade, ipv6]
+
+- category: Reliable Systems
+  topics: [Microservice Failure Diagnosis]
+  papers: [cooks, medicine]

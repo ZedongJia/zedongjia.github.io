@@ -1,52 +1,63 @@
 <template>
   <NavBar />
-  <div id="wrapper">
-    <section id="bio"><Bio /></section>
-    <section id="experience">
-      <SectionTitle title="Experience" />
-      <Edu />
+  <main id="wrapper">
+    <section id="bio" aria-label="About Zedong Jia"><Bio /></section>
+    <section id="research" class="research-section" aria-labelledby="research-heading">
+      <div class="research-heading">
+        <h2 id="research-heading" class="eyebrow"><Icon name="research" />Research interests</h2>
+        <a class="text-link" href="/publications.html">All publications <Icon name="external" /></a>
+      </div>
+      <Int />
     </section>
-    <section id="patents">
-      <SectionTitle title="Patents" />
+    <div class="details-grid home-section">
+      <section id="experience">
+        <SectionTitle title="Experience" eyebrow="Background" icon="briefcase" />
+        <Edu />
+      </section>
+      <section id="events">
+        <SectionTitle title="News & milestones" eyebrow="Updates" icon="news" />
+        <Events />
+      </section>
+    </div>
+    <section id="awards" class="home-section">
+      <SectionTitle title="Honors & awards" eyebrow="Recognition" icon="award" />
+      <Awards />
+    </section>
+    <section id="patents" class="home-section">
+      <SectionTitle title="Patents" eyebrow="Intellectual property" icon="patent" />
       <Patents />
     </section>
-    <section id="events">
-      <SectionTitle title="Events" />
-      <Events />
-    </section>
-    <footer class="site-footer">
-      <p>&copy; {{ year }} Zedong Jia. All rights reserved.<span v-if="lastUpdated"> · Last updated {{ lastUpdated }}</span></p>
-    </footer>
-  </div>
+    <SiteFooter />
+  </main>
+  <PageNavigation :items="pageSections" />
 </template>
-
 <script setup>
 import NavBar from './components/NavBar.vue'
+import PageNavigation from './components/PageNavigation.vue'
+import Icon from './components/Icon.vue'
 import SectionTitle from './components/SectionTitle.vue'
 import Bio from './components/Bio.vue'
+import Int from './components/Int.vue'
 import Edu from './components/Edu.vue'
+import Awards from './components/Awards.vue'
 import Patents from './components/Patents.vue'
 import Events from './components/Events.vue'
-
-const year = new Date().getFullYear()
-const lastUpdated = __LAST_UPDATED__
+import SiteFooter from './components/SiteFooter.vue'
+const pageSections = [
+  { id: 'bio', label: 'About', icon: 'user' },
+  { id: 'research', label: 'Research', icon: 'research' },
+  { id: 'experience', label: 'Experience', icon: 'briefcase' },
+  { id: 'events', label: 'News', icon: 'news' },
+  { id: 'awards', label: 'Honors', icon: 'award' },
+  { id: 'patents', label: 'Patents', icon: 'patent' },
+]
 </script>
-
 <style scoped>
-section {
-  scroll-margin-top: 70px;
-}
-
-#wrapper > section:not(#bio) {
-  margin-top: var(--space-section);
-}
-
-.site-footer {
-  margin-top: var(--space-8);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--color-divider);
-  text-align: center;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
+.home-section { margin-top: var(--space-section); }
+.research-section { margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); }
+.research-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.research-heading h2 { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; line-height: 1.6; }
+.research-heading h2 > svg { width: 15px; height: 15px; color: var(--color-accent); }
+.details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+@media (max-width: 600px) { .details-grid { grid-template-columns: 1fr; gap: var(--space-section); } .research-section { margin-top: 20px; } }
 </style>

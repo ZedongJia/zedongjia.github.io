@@ -1,9 +1,18 @@
 # Publications list - sorted by year descending
 # Authors containing "Zedong Jia" will be auto-highlighted.
-# Set `featured: true` on papers to show them in the Selected Publications block.
-# `research_area` and `topic` drive the Research Interests section.
+# Interests are curated separately in interests.yaml; paper IDs link related work.
 
-- title: "TED: Abusing Tunnel Hosts and IPv6 Extension Headers for Pulsing DoS Attacks"
+- id: ted
+  title: "TED: Abusing Tunnel Hosts and IPv6 Extension Headers for Pulsing DoS Attacks"
+  summary: >-
+    Revealing how IP tunnels and IPv6 extension headers can synchronize low-rate traffic into high-intensity pulses, and measuring the resulting exposure across the Internet.
+  image: /figures/ted.webp
+  image_alt: "TED workflow from tunnel discovery and delay measurement to packet construction and scheduled injection."
+  image_caption: "Fig. 1 · TED workflow"
+  image_width: 1447
+  image_height: 308
+  image_page: 6
+  image_pdf: usenixsecurity26-gai.pdf
   authors: [Le Gai, Zedong Jia, Lin He, Daguo Cheng, Chentian Wei, Ying Liu]
   venue: The 35th USENIX Security Symposium
   year: 2026
@@ -16,7 +25,17 @@
   paper: "https://www.usenix.org/system/files/usenixsecurity26-gai.pdf"
   code: https://github.com/THUNAME/TED
 
-- title: "Divide, Predict, Conquer: Adaptive Internet-wide Service Discovery with Limited Seeds"
+- id: spade
+  title: "Divide, Predict, Conquer: Adaptive Internet-wide Service Discovery with Limited Seeds"
+  summary: >-
+    Discovering Internet services from limited seeds through adaptive sampling and divide-and-conquer prediction, reducing the cost of large-scale network reconnaissance.
+  image: /figures/spade.webp
+  image_alt: "SPADE framework with adaptive sampling, service deployment feature mining, and hierarchical prediction."
+  image_caption: "Fig. 2 · SPADE overview"
+  image_width: 717
+  image_height: 378
+  image_page: 4
+  image_pdf: Divide_Predict_Conquer_Adaptive_Internet-wide_Service_Discovery_with_Limited_Seeds.pdf
   authors: [Daguo Cheng, Zedong Jia, Ying Liu, Lin He, Le Gai, Chao He, Jiuzhou Zhang, Chentian Wei, Jiasheng Zhou, Zhaoan Wang, Jinlong E]
   venue: IEEE INFOCOM 2026 - IEEE Conference on Computer Communications
   year: 2026
@@ -29,7 +48,17 @@
   paper: "https://ieeexplore.ieee.org/document/11571703"
   code: https://github.com/ZedongJia/SPADE
 
-- title: "Heterogeneous federated learning for imbalanced phishing email detection"
+- id: phfl
+  title: "Heterogeneous federated learning for imbalanced phishing email detection"
+  summary: >-
+    Detecting phishing emails with heterogeneous federated learning, keeping email data local while addressing class imbalance and differences across clients.
+  image: /figures/phfl.webp
+  image_alt: "PhFL architecture showing private client representation models and shared classifier aggregation and retraining."
+  image_caption: "Fig. 2 · PhFL architecture"
+  image_width: 1317
+  image_height: 878
+  image_page: 7
+  image_pdf: s42400-025-00420-2.pdf
   authors: [Xiaoyang Yi, Linyu Li, Jian Zhang, Zedong Jia]
   venue: Cybersecurity 2026
   year: 2026
@@ -42,7 +71,17 @@
   paper: https://link.springer.com/article/10.1186/s42400-025-00420-2
   code: ""
 
-- title: "Understanding the IPv6 Address Usage Strategies of Top Internet Services"
+- id: ipv6
+  title: "Understanding the IPv6 Address Usage Strategies of Top Internet Services"
+  summary: >-
+    Measuring how top Internet services allocate and reuse IPv6 addresses using ECS-enabled DNS queries, with implications for resilience and scan resistance.
+  image: /figures/ipv6.webp
+  image_alt: "Measurement pipeline for collecting IPv6 service addresses with EDNS Client Subnet queries."
+  image_caption: "Fig. 1 · Measurement overview"
+  image_width: 706
+  image_height: 361
+  image_page: 2
+  image_pdf: Understanding_the_IPv6_Address_Usage_Strategies_of_Top_Internet_Services.pdf
   authors: [Lin He, Zedong Jia, Daguo Cheng, Jinlong E, Yuhan Du, Guanglei Song, Ying Liu, Xingang Shi, Shenglin Zhang, Jiahai Yang, Mingwei Xu]
   venue: IEEE International Conference on Communications (ICC)
   year: 2026
@@ -55,7 +94,17 @@
   paper: "https://ieeexplore.ieee.org/document/11587645"
   code: ""
 
-- title: "SpecNet-Agent: Network-Aware Speculation Control for QoS in Agentic Generative AI Services"
+- id: specnet
+  title: "SpecNet-Agent: Network-Aware Speculation Control for QoS in Agentic Generative AI Services"
+  summary: >-
+    Coordinating agent speculation with network feedback to protect workflow-critical traffic and improve quality of service under congestion.
+  image: /figures/specnet.webp
+  image_alt: "SpecNet-Agent architecture connecting workflow hints, a speculation controller, network telemetry, and QoS queues."
+  image_caption: "Fig. 1 · SpecNet-Agent overview"
+  image_width: 1369
+  image_height: 403
+  image_page: 3
+  image_pdf: SpecNet-Agent_Network-Aware_Speculation_Control_for_QoS_in_Agentic_Generative_AI_Services.pdf
   authors: [Le Gai, Lin He, Chentian Wei, Zedong Jia, Daguo Cheng, Ying Liu]
   venue: IEEE/ACM International Symposium on Quality of Service (IWQoS)
   year: 2026
@@ -68,7 +117,17 @@
   paper: "https://ieeexplore.ieee.org/abstract/document/11661032"
   code: ""
 
-- title: "Too Many Cooks: Assessing the Need for Multi-Source Data in Microservice Failure Diagnosis"
+- id: cooks
+  title: "Too Many Cooks: Assessing the Need for Multi-Source Data in Microservice Failure Diagnosis"
+  summary: >-
+    An empirical study of eleven microservice failure diagnosis methods, examining when combining logs, metrics, and traces helps and when additional data introduces noise.
+  image: /figures/cooks.webp
+  image_alt: "Examples of metrics, distributed traces, and logs studied in microservice failure diagnosis."
+  image_caption: "Fig. 1 · Multi-source data"
+  image_width: 714
+  image_height: 697
+  image_page: 1
+  image_pdf: Too_Many_Cooks_Assessing_the_Need_for_Multi-Source_Data_in_Microservice_Failure_Diagnosis.pdf
   authors: [Shenglin Zhang, Xiaoyu Feng, Runzhou Wang, Minghua Ma, Wenwei Gu, "Yongqian Sun*", Zedong Jia, Jinrui Sun, Dan Pei]
   venue: IEEE 36th International Symposium on Software Reliability Engineering (ISSRE)
   year: 2025
@@ -81,7 +140,17 @@
   paper: https://ieeexplore.ieee.org/document/11229531
   code: https://github.com/ZedongJia/Empirical-Study-on-Multi-source-Failure-Diagnosis
 
-- title: "Giving Every Modality a Voice in Microservice Failure Diagnosis via Multimodal Adaptive Optimization"
+- id: medicine
+  title: "Giving Every Modality a Voice in Microservice Failure Diagnosis via Multimodal Adaptive Optimization"
+  summary: >-
+    Balancing the learning pace of logs, metrics, and traces through adaptive optimization, so each modality contributes to robust microservice failure diagnosis.
+  image: /figures/medicine.webp
+  image_alt: "Medicine framework with separate modality encoders, modality fusion, and adaptive optimization for failure diagnosis."
+  image_caption: "Fig. 3 · Medicine framework"
+  image_width: 1311
+  image_height: 678
+  image_page: 5
+  image_pdf: 3691620.3695489.pdf
   authors: [Lei Tao, Shenglin Zhang, Zedong Jia, Jinrui Sun, Minghua Ma, "Zhengdan Li*", "Yongqian Sun*", Canqun Yang, Yuzhi Zhang, Dan Pei]
   venue: IEEE/ACM Automated Software Engineering Conference (ASE)
   year: 2024

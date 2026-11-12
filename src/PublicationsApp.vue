@@ -1,34 +1,41 @@
 <template>
   <NavBar page="publications" />
-  <div id="wrapper">
-    <section id="pub">
-      <SectionTitle title="Publications" />
-      <Pub />
-    </section>
-    <footer class="site-footer">
-      <p>&copy; {{ year }} Zedong Jia. All rights reserved.<span v-if="lastUpdated"> · Last updated {{ lastUpdated }}</span></p>
-    </footer>
-  </div>
+  <main id="wrapper">
+    <header id="publication-overview" class="publications-header">
+      <p class="eyebrow">Research / {{ firstYear }}–{{ lastYear }}</p>
+      <h1>Publications <span>{{ pubs.length }}</span></h1>
+      <p>Work on network security, Internet measurement, network scheduling, and reliable systems.</p>
+    </header>
+    <section id="pub" aria-label="Publication list"><Pub ref="publicationList" /></section>
+    <SiteFooter />
+  </main>
+  <PageNavigation :items="pageSections" :prepare-navigation="prepareNavigation" />
 </template>
-
 <script setup>
+import { ref } from 'vue'
 import NavBar from './components/NavBar.vue'
-import SectionTitle from './components/SectionTitle.vue'
+import PageNavigation from './components/PageNavigation.vue'
 import Pub from './components/Pub.vue'
-
-const year = new Date().getFullYear()
-const lastUpdated = __LAST_UPDATED__
-</script>
-
-<style scoped>
-#pub { scroll-margin-top: 70px; }
-
-.site-footer {
-  margin-top: var(--space-8);
-  padding: var(--space-4) 0;
-  border-top: 1px solid var(--color-divider);
-  text-align: center;
-  font-size: var(--text-meta);
-  color: var(--color-text-muted);
+import SiteFooter from './components/SiteFooter.vue'
+import pubs from './data/pubs.yaml'
+const firstYear = Math.min(...pubs.map(paper => paper.year))
+const lastYear = Math.max(...pubs.map(paper => paper.year))
+const publicationList = ref(null)
+const pageSections = [
+  { id: 'publication-overview', label: 'Overview', icon: 'book' },
+  { id: 'pub', label: 'Search & topics', icon: 'search' },
+  ...[...new Set(pubs.map(paper => paper.year))].sort((a, b) => b - a)
+    .map(year => ({ id: 'pub-year-' + year, label: String(year), icon: 'calendar' })),
+]
+async function prepareNavigation(id) {
+  await publicationList.value?.revealSection(id)
 }
+</script>
+<style scoped>
+.publications-header { margin-bottom: 20px; }
+.publications-header .eyebrow { color: var(--color-accent); }
+.publications-header h1 { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-size: 40px; font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }
+.publications-header h1 > span { padding: 4px 8px; border-radius: 5px; color: var(--color-accent); background: var(--color-accent-bg); font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.publications-header > p:last-child { max-width: 650px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; }
+@media (max-width: 600px) { .publications-header h1 { font-size: 34px; } }
 </style>

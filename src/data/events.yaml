@@ -1,4 +1,4 @@
-# A unified timeline for awards, publications, talks, and other milestones.
+# News, publications, talks, and research milestones. Honors live in awards.yaml.
 # Add an optional `url` to make an event title clickable.
 - date: '2026-08'
   type: service
@@ -18,48 +18,16 @@
   title: "Divide, Predict, Conquer: Adaptive Internet-wide Service Discovery with Limited Seeds accepted at INFOCOM 2026"
   url: https://ieeexplore.ieee.org/document/11571703
 
-- date: '2025-12'
-  type: award
-  title: Second Prize in the 8th Next Generation Internet Technology Innovation Competition
-
 - date: '2025-07-19'
   type: publication
   title: "Too Many Cooks: Assessing the Need for Multi-Source Data in Microservice Failure Diagnosis accepted at ISSRE 2025"
   url: https://ieeexplore.ieee.org/document/11229531
-
-- date: '2025-06'
-  type: award
-  title: Outstanding Bachelor's Thesis, College of Software, Nankai University
-
-- date: '2025-06'
-  type: award
-  title: Outstanding Graduate, Nankai University
-
-- date: '2025-06'
-  type: award
-  title: Nominee for Zhou Enlai Scholarship, Nankai University
-
-- date: '2024-12'
-  type: award
-  title: National Scholarship
-
-- date: '2024-09'
-  type: award
-  title: National Excellence Award, AIGC Innovation Competition, VIVO & Nankai University
 
 - date: '2024-08-07'
   type: publication
   title: "Giving Every Modality a Voice in Microservice Failure Diagnosis via Multimodal Adaptive Optimization accepted at ASE 2024"
   url: https://dl.acm.org/doi/10.1145/3691620.3695489
 
-- date: '2023-10'
-  type: award
-  title: Gongneng Scholarship, Nankai University
-
 - date: '2023-03'
   type: research
   title: Joined AIOPS@NKU Lab to conduct research
-
-- date: '2022-10'
-  type: award
-  title: Gongneng Scholarship, Nankai University
