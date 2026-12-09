@@ -4,7 +4,7 @@
     <header id="publication-overview" class="publications-header">
       <p class="eyebrow">Research / {{ firstYear }}–{{ lastYear }}</p>
       <h1>Publications <span>{{ pubs.length }}</span></h1>
-      <p>Work on network security, Internet measurement, network scheduling, and reliable systems.</p>
+      <p>Research on asset discovery, network and microservice operations, and security.</p>
     </header>
     <section id="pub" aria-label="Publication list"><Pub ref="publicationList" /></section>
     <SiteFooter />
@@ -34,8 +34,8 @@ async function prepareNavigation(id) {
 <style scoped>
 .publications-header { margin-bottom: 20px; }
 .publications-header .eyebrow { color: var(--color-accent); }
-.publications-header h1 { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-size: 40px; font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }
-.publications-header h1 > span { padding: 4px 8px; border-radius: 5px; color: var(--color-accent); background: var(--color-accent-bg); font-size: 14px; font-weight: 500; letter-spacing: 0; }
-.publications-header > p:last-child { max-width: 650px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; }
-@media (max-width: 600px) { .publications-header h1 { font-size: 34px; } }
+.publications-header h1 { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; font-size: 3rem; font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }
+.publications-header h1 > span { padding: 4px 8px; border-radius: 5px; color: var(--color-accent); background: var(--color-accent-bg); font-size: var(--text-body); font-weight: 500; letter-spacing: 0; }
+.publications-header > p:last-child { max-width: 760px; color: var(--color-text-secondary); font-size: var(--text-body); line-height: 1.65; }
+@media (max-width: 600px) { .publications-header h1 { font-size: 2.5rem; } }
 </style>

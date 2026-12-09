@@ -1,5 +1,15 @@
 # News, publications, talks, and research milestones. Honors live in awards.yaml.
 # Add an optional `url` to make an event title clickable.
+- date: '2026-12-08'
+  type: publication
+  title: "Ferreting Beyond the Seed Distribution: Thorough IPv6 Active Address Discovery accepted at INFOCOM 2027"
+  publication_id: ferreting
+
+- date: '2026-12-08'
+  type: publication
+  title: "How IPv6 Extension Headers Behave in the Wild: Filtering, Bypass Surfaces, and Device Fingerprints accepted at INFOCOM 2027"
+  publication_id: ipv6-extension-headers
+
 - date: '2026-08'
   type: service
   title: Invited reviewer for IEEE Transactions on Big Data

@@ -55,9 +55,10 @@ const pageSections = [
 <style scoped>
 .home-section { margin-top: var(--space-section); }
 .research-section { margin-top: 24px; padding: 16px 0; border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); }
-.research-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.research-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
 .research-heading h2 { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; line-height: 1.6; }
-.research-heading h2 > svg { width: 15px; height: 15px; color: var(--color-accent); }
+.research-heading h2 > svg { width: 18px; height: 18px; color: var(--color-accent); }
 .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-@media (max-width: 600px) { .details-grid { grid-template-columns: 1fr; gap: var(--space-section); } .research-section { margin-top: 20px; } }
+@media (max-width: 850px) { .details-grid { grid-template-columns: 1fr; gap: var(--space-section); } }
+@media (max-width: 600px) { .research-section { margin-top: 20px; } }
 </style>

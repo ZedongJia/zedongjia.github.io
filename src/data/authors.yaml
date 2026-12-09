@@ -1,6 +1,15 @@
 # Author profiles - key is the exact name as it appears in pubs.yaml authors list
 # Add orcid / homepage for any author you want to show a tooltip for
 
+Jinlong E:
+  institution: "Renmin University of China"
+
+Kun Guo:
+  institution: "Zhongguancun Laboratory"
+
+Chenyi Liu:
+  institution: "Zhongguancun Laboratory"
+
 Jinrui Sun:
   title: "Bachelor Student"
   department: "Software & Microelectronics"

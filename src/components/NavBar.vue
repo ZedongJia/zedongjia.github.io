@@ -18,19 +18,18 @@ defineProps({ page: { type: String, default: 'home' } })
 <style scoped>
 .site-header { border-bottom: 1px solid var(--color-divider); }
 .navbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(100%, var(--max-width)); margin: 0 auto; padding: 16px var(--space-page); }
-.navbar-brand { color: var(--color-text-primary); font-size: 18px; font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
+.navbar-brand { color: var(--color-text-primary); font-size: 1.375rem; font-weight: 650; letter-spacing: -.02em; white-space: nowrap; }
 .navbar-brand > span { margin-left: 3px; color: var(--color-accent); }
 .navbar-links { display: flex; align-items: center; gap: 8px; }
-.navbar-links > a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 6px; color: var(--color-text-secondary); font-size: 12px; }
-.navbar-links > a > svg { width: 14px; height: 14px; }
+.navbar-links > a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 6px; color: var(--color-text-secondary); font-size: var(--text-sm); }
+.navbar-links > a > svg { width: 16px; height: 16px; }
 .navbar-links > a:hover { color: var(--color-accent); background: var(--color-accent-bg); }
 .navbar-links > a[aria-current] { color: var(--color-accent); background: var(--color-accent-bg); font-weight: 500; }
 @media (max-width: 600px) {
   .navbar-inner { padding-top: 14px; padding-bottom: 14px; }
-  .navbar-brand { font-size: 15px; }
-  .navbar-inner { gap: 10px; }
-  .navbar-links { gap: 2px; }
-  .navbar-links > a { gap: 5px; padding: 6px 8px; font-size: 11px; }
-  .navbar-links > a > svg { width: 12px; height: 12px; }
+  .navbar-brand { font-size: 1.25rem; }
+  .navbar-inner { flex-wrap: wrap; gap: 8px 10px; }
+  .navbar-links { gap: 2px; margin-left: auto; }
+  .navbar-links > a { gap: 5px; padding: 6px 8px; font-size: var(--text-meta); }
 }
 </style>

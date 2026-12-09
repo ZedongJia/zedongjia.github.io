@@ -1,8 +1,57 @@
 # Publications list - sorted by year descending
 # Authors containing "Zedong Jia" will be auto-highlighted.
 # Interests are curated separately in interests.yaml; paper IDs link related work.
+# legacy_index preserves the original numeric links when new papers are added.
+
+- id: ferreting
+  short_name: Ferret
+  title: "Ferreting Beyond the Seed Distribution: Thorough IPv6 Active Address Discovery"
+  summary: >-
+    Ferret discovers active IPv6 addresses in seed-sparse regions using bidirectional clustering, posterior-guided target generation, and adaptive probe budgeting.
+  image: /figures/ferret.webp
+  image_alt: "Ferret pipeline showing region mining, posterior-guided target generation, adaptive budget allocation, and online scan feedback."
+  image_caption: "Fig. 2 · Ferret pipeline"
+  image_width: 1067
+  image_height: 650
+  image_page: 4
+  image_pdf: Ferret.pdf
+  authors: [Zedong Jia, Daguo Cheng, Le Gai, Chentian Wei, Jinlong E, Ying Liu, Lin He]
+  venue: IEEE INFOCOM 2027 - IEEE Conference on Computer Communications
+  year: 2027
+  label: "INFOCOM'27"
+  ccf: A
+  thcpl: A
+  research_area: Asset Discovery
+  research_subarea: IPv6 Address Discovery
+  topic: IPv6 Address Discovery
+  tags: [IPv6 Address Discovery]
+
+- id: ipv6-extension-headers
+  short_name: 6Travel
+  title: "How IPv6 Extension Headers Behave in the Wild: Filtering, Bypass Surfaces, and Device Fingerprints"
+  summary: >-
+    6Travel combines comparable multi-header probing, binary pruning, and pipelined scheduling to measure IPv6 extension header filtering, potential bypasses, and device fingerprints.
+  image: /figures/6travel.webp
+  image_alt: "6Travel overview with probe marking, parallel and pipelined speed control, end-to-end and binary pruning probing, and per-probe results."
+  image_caption: "Fig. 1 · 6Travel overview"
+  image_width: 1717
+  image_height: 550
+  image_page: 3
+  image_pdf: 6Travel.pdf
+  authors: [Zedong Jia, Lin He, Le Gai, Daguo Cheng, Chentian Wei, Kun Guo, Chenyi Liu, Shenglin Zhang, Ying Liu]
+  venue: IEEE INFOCOM 2027 - IEEE Conference on Computer Communications
+  year: 2027
+  label: "INFOCOM'27"
+  ccf: A
+  thcpl: A
+  research_area: Operations
+  research_subarea: Network Operations
+  topic: IPv6 Extension Headers
+  tags: [IPv6 Extension Headers, Network Filtering, Device Fingerprinting]
 
 - id: ted
+  short_name: TED
+  legacy_index: 0
   title: "TED: Abusing Tunnel Hosts and IPv6 Extension Headers for Pulsing DoS Attacks"
   summary: >-
     Revealing how IP tunnels and IPv6 extension headers can synchronize low-rate traffic into high-intensity pulses, and measuring the resulting exposure across the Internet.
@@ -19,13 +68,16 @@
   label: "USENIX Security'26"
   ccf: A
   thcpl: A
-  research_area: Network Security & Privacy
+  research_area: Security
+  research_subarea: Protocol Security
   topic: Tunnel Security
   tags: [Tunnel Security, DoS]
   paper: "https://www.usenix.org/system/files/usenixsecurity26-gai.pdf"
   code: https://github.com/THUNAME/TED
 
 - id: spade
+  short_name: SPADE
+  legacy_index: 1
   title: "Divide, Predict, Conquer: Adaptive Internet-wide Service Discovery with Limited Seeds"
   summary: >-
     Discovering Internet services from limited seeds through adaptive sampling and divide-and-conquer prediction, reducing the cost of large-scale network reconnaissance.
@@ -42,13 +94,16 @@
   label: "INFOCOM'26"
   ccf: A
   thcpl: A
-  research_area: Network Measurement
+  research_area: Asset Discovery
+  research_subarea: Internet Service Discovery
   topic: Network Reconnaissance
   tags: [Network Reconnaissance, Service Discovery]
   paper: "https://ieeexplore.ieee.org/document/11571703"
   code: https://github.com/ZedongJia/SPADE
 
 - id: phfl
+  short_name: PhFL
+  legacy_index: 2
   title: "Heterogeneous federated learning for imbalanced phishing email detection"
   summary: >-
     Detecting phishing emails with heterogeneous federated learning, keeping email data local while addressing class imbalance and differences across clients.
@@ -65,13 +120,16 @@
   label: "Cybersecurity'26"
   ccf: B
   thcpl: ""
-  research_area: Network Security & Privacy
+  research_area: Security
+  research_subarea: Email Security
   topic: Phishing Email Detection
   tags: [Phishing Email Detection, Federated Learning]
   paper: https://link.springer.com/article/10.1186/s42400-025-00420-2
   code: ""
 
 - id: ipv6
+  short_name: AddrStrategy
+  legacy_index: 3
   title: "Understanding the IPv6 Address Usage Strategies of Top Internet Services"
   summary: >-
     Measuring how top Internet services allocate and reuse IPv6 addresses using ECS-enabled DNS queries, with implications for resilience and scan resistance.
@@ -88,13 +146,16 @@
   label: "ICC'26"
   ccf: C
   thcpl: B
-  research_area: Network Measurement
+  research_area: Operations
+  research_subarea: Network Operations
   topic: IPv6 Deployment
   tags: [IPv6 Deployment]
   paper: "https://ieeexplore.ieee.org/document/11587645"
   code: ""
 
 - id: specnet
+  short_name: SpecNet-Agent
+  legacy_index: 4
   title: "SpecNet-Agent: Network-Aware Speculation Control for QoS in Agentic Generative AI Services"
   summary: >-
     Coordinating agent speculation with network feedback to protect workflow-critical traffic and improve quality of service under congestion.
@@ -118,6 +179,8 @@
   code: ""
 
 - id: cooks
+  short_name: Too Many Cooks
+  legacy_index: 5
   title: "Too Many Cooks: Assessing the Need for Multi-Source Data in Microservice Failure Diagnosis"
   summary: >-
     An empirical study of eleven microservice failure diagnosis methods, examining when combining logs, metrics, and traces helps and when additional data introduces noise.
@@ -134,13 +197,16 @@
   label: "ISSRE'25"
   ccf: B
   thcpl: B
-  research_area: Reliable Systems
+  research_area: Operations
+  research_subarea: Microservice Operations
   topic: Microservice Failure Diagnosis
   tags: [Microservice System, Failure Diagnosis]
   paper: https://ieeexplore.ieee.org/document/11229531
   code: https://github.com/ZedongJia/Empirical-Study-on-Multi-source-Failure-Diagnosis
 
 - id: medicine
+  short_name: Medicine
+  legacy_index: 6
   title: "Giving Every Modality a Voice in Microservice Failure Diagnosis via Multimodal Adaptive Optimization"
   summary: >-
     Balancing the learning pace of logs, metrics, and traces through adaptive optimization, so each modality contributes to robust microservice failure diagnosis.
@@ -157,7 +223,8 @@
   label: "ASE'24"
   ccf: A
   thcpl: A
-  research_area: Reliable Systems
+  research_area: Operations
+  research_subarea: Microservice Operations
   topic: Microservice Failure Diagnosis
   tags: [Microservice System, Failure Diagnosis]
   paper: https://dl.acm.org/doi/10.1145/3691620.3695489

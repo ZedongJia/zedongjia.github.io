@@ -30,7 +30,7 @@
           <button type="button" class="dialog-close" aria-label="Close figure" autofocus @click="figureDialog.close()"><Icon name="close" /></button>
         </div>
         <img class="dialog-image" :src="previewPaper.image" :alt="previewPaper.image_alt" :width="previewPaper.image_width" :height="previewPaper.image_height" />
-        <div class="dialog-caption"><p>{{ previewPaper.image_caption }} · Original figure from the paper.</p><a :href="previewPaper.paper" target="_blank" rel="noopener noreferrer">Read paper <Icon name="external" /></a></div>
+        <div class="dialog-caption"><p>{{ previewPaper.image_caption }} · Original figure from the paper.</p><a v-if="previewPaper.paper" :href="previewPaper.paper" target="_blank" rel="noopener noreferrer">Read paper <Icon name="external" /></a></div>
       </template>
     </dialog>
   </div>
@@ -50,7 +50,7 @@ const hasFilters = computed(() => Boolean(searchQuery.value || selectedTags.valu
 const filteredPapers = computed(() => {
   const keyword = searchQuery.value.toLocaleLowerCase()
   return sortedPapers.filter(paper => {
-    const searchable = [paper.title, paper.image_caption, paper.summary, paper.venue, paper.label, paper.year, paper.research_area, ...paper.authors, ...displayTags(paper)].filter(Boolean).join(' ').toLocaleLowerCase()
+    const searchable = [paper.title, paper.short_name, paper.image_caption, paper.summary, paper.venue, paper.label, paper.year, paper.research_area, paper.research_subarea, ...paper.authors, ...displayTags(paper)].filter(Boolean).join(' ').toLocaleLowerCase()
     return (!keyword || searchable.includes(keyword)) && selectedTags.value.every(tag => displayTags(paper).includes(tag))
   })
 })
@@ -105,13 +105,15 @@ async function handleHashChange() {
     document.getElementById(id)?.scrollIntoView({ block: 'start' })
     return
   }
-  const match = window.location.hash.match(/^#pub-(\d+)$/)
-  if (!match || !sortedPapers[Number(match[1])]) return
-  const index = Number(match[1])
+  const match = window.location.hash.match(/^#pub-([a-z0-9-]+)$/)
+  if (!match) return
+  const target = sortedPapers.find(paper => paper.id === match[1] || (paper.legacy_index !== undefined && String(paper.legacy_index) === match[1]))
+  if (!target) return
+  const index = target.globalIndex
   if (!filteredPapers.value.some(paper => paper.globalIndex === index)) resetFilters()
   highlightedIndex.value = index
   await nextTick()
-  document.getElementById(`pub-${index}`)?.scrollIntoView({ block: 'start' })
+  document.getElementById(`pub-${target.id}`)?.scrollIntoView({ block: 'start' })
   clearTimeout(highlightTimer)
   highlightTimer = setTimeout(() => { highlightedIndex.value = -1 }, 3000)
 }
@@ -126,40 +128,40 @@ onUnmounted(() => {
 <style scoped>
 .pub-toolbar { margin-bottom: 20px; }
 .pub-search { display: flex; align-items: center; gap: .75rem; width: 100%; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 5px; background: transparent; color: var(--color-text-muted); }
-.pub-search > svg { width: 18px; height: 18px; flex-shrink: 0; }
-.pub-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font-size: .875rem; }
+.pub-search > svg { width: 20px; height: 20px; flex-shrink: 0; }
+.pub-search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--color-text-primary); font-size: var(--text-sm); }
 .pub-search:focus-within { border-color: var(--color-accent); outline: 2px solid var(--color-accent-border); outline-offset: 2px; }
 .pub-search input::placeholder { color: var(--color-text-muted); }
 .pub-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.pub-filter button { padding: .375rem .75rem; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text-secondary); background: transparent; font-size: .75rem; line-height: 1.6; }
+.pub-filter button { padding: .375rem .75rem; border: 1px solid var(--color-border); border-radius: 5px; color: var(--color-text-secondary); background: transparent; font-size: var(--text-meta); line-height: 1.6; }
 .pub-filter button:hover { border-color: var(--color-border-hover); color: var(--color-accent); }
 .pub-filter button.active { background: var(--color-accent-bg); border-color: var(--color-accent-border); color: var(--color-accent); }
-.results-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 12px; font-size: .75rem; color: var(--color-text-muted); }
-.reset-button { display: inline-flex; align-items: center; gap: 6px; padding: .25rem 0; border: 0; background: transparent; color: var(--color-accent); font-size: .75rem; }
+.results-line { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 12px; font-size: var(--text-meta); color: var(--color-text-muted); }
+.reset-button { display: inline-flex; align-items: center; gap: 6px; padding: .25rem 0; border: 0; background: transparent; color: var(--color-accent); font-size: var(--text-meta); }
 .reset-button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.reset-button > svg { width: 13px; height: 13px; }
+.reset-button > svg { width: 16px; height: 16px; }
 .pub-results { display: flex; flex-direction: column; gap: 20px; }
-.pub-year-title { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 4px; font-size: 1rem; font-weight: 600; line-height: 1.5; }
-.pub-year-title span { color: var(--color-text-muted); font-size: .6875rem; font-weight: 400; }
+.pub-year-title { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 4px; font-size: 1.25rem; font-weight: 600; line-height: 1.5; }
+.pub-year-title span { color: var(--color-text-muted); font-size: var(--text-meta); font-weight: 400; }
 .pub-empty { padding: 4rem 1rem; border-top: 1px solid var(--color-divider); text-align: center; }
-.pub-empty h3 { font-size: 1rem; }
-.pub-empty p { margin: .75rem 0; color: var(--color-text-muted); font-size: .875rem; }
+.pub-empty h3 { font-size: var(--text-body); }
+.pub-empty p { margin: .75rem 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .figure-dialog { width: min(1100px, calc(100vw - 48px)); max-height: calc(100dvh - 48px); margin: auto; padding: 1.5rem; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg-card); color: var(--color-text-primary); box-shadow: var(--shadow-card-hover); }
 .figure-dialog::backdrop { background: rgba(12, 12, 24, .72); backdrop-filter: blur(4px); }
 .dialog-header { display: flex; align-items: start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
 .dialog-header .eyebrow { margin-bottom: .625rem; }
-.dialog-header h2 { max-width: 850px; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; line-height: 1.6; }
-.dialog-close { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 1.5rem; line-height: 1; }
+.dialog-header h2 { max-width: 850px; font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600; line-height: 1.6; }
+.dialog-close { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-bg-primary); color: var(--color-text-secondary); font-size: 1.5rem; line-height: 1; }
 .dialog-close:hover { color: var(--color-accent); border-color: var(--color-accent); }
-.dialog-close > svg { width: 18px; height: 18px; }
+.dialog-close > svg { width: 20px; height: 20px; }
 .dialog-image { width: 100%; height: auto; max-height: 65dvh; padding: 1rem; background: white; object-fit: contain; border-radius: 4px; }
-.dialog-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; font-size: .75rem; color: var(--color-text-muted); }
+.dialog-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; font-size: var(--text-meta); color: var(--color-text-muted); }
 .dialog-caption > a { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 600px) {
   .figure-hint { display: none; }
   .figure-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); padding: 1rem; }
   .dialog-header { gap: .75rem; }
-  .dialog-header h2 { font-size: .875rem; }
+  .dialog-header h2 { font-size: var(--text-body); }
   .dialog-image { padding: .5rem; }
 }
 </style>

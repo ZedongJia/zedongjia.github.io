@@ -67,13 +67,14 @@
       <circle cx="10.5" cy="10.5" r="6.5" />
       <path d="m16 16 4.5 4.5" />
     </template>
+    <path v-else-if="name === 'shield'" d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" />
     <path v-else-if="name === 'close'" d="m6 6 12 12M6 18 18 6" />
     <path v-else-if="name === 'external'" d="M7 17 17 7M7 7h10v10" />
     <path v-else-if="name === 'chevron'" d="m6 9 6 6 6-6" />
   </svg>
 </template>
 <script setup>
-defineProps({ name: { type: String, required: true, validator: value => ['github', 'paper', 'mail', 'orcid', 'globe', 'scholar', 'home', 'book', 'user', 'research', 'briefcase', 'news', 'award', 'patent', 'calendar', 'list', 'search', 'close', 'external', 'chevron'].includes(value) } })
+defineProps({ name: { type: String, required: true, validator: value => ['github', 'paper', 'mail', 'orcid', 'globe', 'scholar', 'home', 'book', 'user', 'research', 'briefcase', 'news', 'award', 'patent', 'calendar', 'list', 'search', 'shield', 'close', 'external', 'chevron'].includes(value) } })
 </script>
 <style scoped>
 .icon { width: 1em; height: 1em; fill: none; stroke: currentColor; flex-shrink: 0; }

@@ -23,12 +23,12 @@ function formatDate(date) {
 </script>
 
 <style scoped>
-.award-item { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--color-divider); }
+.award-item { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--color-divider); }
 .award-item:first-child { padding-top: 0; border-top: 0; }
-.award-item:first-child h3 { font-size: 16px; font-weight: 600; line-height: 1.6; }
+.award-item:first-child h3 { font-size: var(--text-body); font-weight: 600; line-height: 1.6; }
 .award-item:first-child time { color: var(--color-accent); }
-.award-item time { padding-top: .125rem; color: var(--color-text-muted); font-size: .75rem; white-space: nowrap; }
-.award-item h3 { font-size: 14px; font-weight: 500; line-height: 1.6; }
+.award-item time { padding-top: .125rem; color: var(--color-text-muted); font-size: var(--text-meta); white-space: nowrap; }
+.award-item h3 { font-size: var(--text-sm); font-weight: 500; line-height: 1.6; }
 .award-item h3 a { color: inherit; }
 .award-item h3 a:hover { color: var(--color-accent); }
 

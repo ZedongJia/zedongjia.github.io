@@ -1,13 +1,25 @@
-# Selected interests, maintained independently of the publication archive.
-# Related publications use the stable IDs in pubs.yaml.
-- category: Network Security & Privacy
-  topics: [Tunnel Security, Phishing Email Detection]
-  papers: [ted, phfl]
+# Selected interests form a category → subcategory → publication hierarchy.
+# Publications use stable IDs from pubs.yaml; the archive may include other work.
+- category: Operations
+  icon: globe
+  branches:
+    - category: Network Operations
+      papers: [ipv6-extension-headers, ipv6]
+    - category: Microservice Operations
+      papers: [cooks, medicine]
 
-- category: Network Measurement
-  topics: [Network Reconnaissance, IPv6 Deployment]
-  papers: [spade, ipv6]
+- category: Security
+  icon: shield
+  branches:
+    - category: Protocol Security
+      papers: [ted]
+    - category: Email Security
+      papers: [phfl]
 
-- category: Reliable Systems
-  topics: [Microservice Failure Diagnosis]
-  papers: [cooks, medicine]
+- category: Asset Discovery
+  icon: search
+  branches:
+    - category: IPv6 Address Discovery
+      papers: [ferreting]
+    - category: Internet Service Discovery
+      papers: [spade]
